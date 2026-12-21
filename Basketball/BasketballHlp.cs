@@ -40,7 +40,9 @@ namespace Basketball
 
       SmtpClient smtpClient = AuthHlp.CreateSmtpClient(
         settings.SmtpHost, settings.SmtpPort, settings.SmtpUserName, settings.SmtpPassword);
-      AuthHlp.SendMail(smtpClient, settings.MailFrom, email,
+			smtpClient.EnableSsl = true;
+
+			AuthHlp.SendMail(smtpClient, settings.MailFrom, email,
         "Подтвердите регистрацию на basketball.ru.com", answer.ToHtmlText()
       );
 

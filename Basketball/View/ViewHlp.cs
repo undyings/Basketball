@@ -139,8 +139,8 @@ namespace Basketball
             int pageNumber = httpContext.GetUInt("page") ?? 0;
             string designKind = section.Get(SectionType.DesignKind);
             switch (designKind)
-            {
-              case "news":
+            {              
+							case "news":
                 {
                   int[] allNewsIds = context.News.AllObjectIds;
                   return ViewNewsHlp.GetNewsListView(state, currentUser, pageNumber);
@@ -155,7 +155,26 @@ namespace Basketball
                 return null;
             }
           }
-        case "dialog":
+        // На смартфоне выводим сначала Обсуждаемое, а затем Новости. Правую колонку скрываем
+        case "discussed":
+          {
+						title = "Актуальные комментарии о европейском и международном баскетболе на basketball.ru.com";
+            description = "";
+
+						return new HPanel(
+              new HPanel(
+								ViewRightColumnHlp.GetActualPublicationPanel(state),
+								ViewRightColumnHlp.GetActualForumPanel(state)
+							).Display("none").MediaTablet(new HStyle().Display("block")),
+              new HPanel(
+							  ViewNewsHlp.GetActualNewsBlock(state, currentUser),
+							  ViewArticleHlp.GetActualArticleBlock(state, currentUser)
+              ).MediaSmartfon(new HStyle().PaddingLeft(5))
+						).PaddingLeft(15)
+						.MediaTablet(new HStyle().PaddingLeft(0));
+					}
+
+				case "dialog":
           {
             if (currentUser == null)
               return null;
@@ -313,7 +332,9 @@ namespace Basketball
                 SiteSettings settings = SiteContext.Default.SiteSettings;
                 SmtpClient smtpClient = AuthHlp.CreateSmtpClient(
                   settings.SmtpHost, settings.SmtpPort, settings.SmtpUserName, settings.SmtpPassword);
-                AuthHlp.SendMail(smtpClient, settings.MailFrom, findUser.Get(BasketballUserType.Email),
+								smtpClient.EnableSsl = true;
+
+								AuthHlp.SendMail(smtpClient, settings.MailFrom, findUser.Get(BasketballUserType.Email),
                   "Восстановление пароля на basketball.ru.com", answer.ToHtmlText()
                 );
               }

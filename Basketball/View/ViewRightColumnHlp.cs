@@ -54,7 +54,7 @@ namespace Basketball
       ).Width(220);
     }
 
-    static IHtmlControl GetActualForumPanel(SiteState state)
+    public static IHtmlControl GetActualForumPanel(SiteState state)
     {
       return new HPanel(
         Decor.Subtitle("На форуме").MarginBottom(10).MarginTop(5),
@@ -97,7 +97,7 @@ namespace Basketball
       ).Padding(15, 15, 10, 15).MarginBottom(5).Background(Decor.pageBackground);
     }
 
-    static IHtmlControl GetActualPublicationPanel(SiteState state)
+    public static IHtmlControl GetActualPublicationPanel(SiteState state)
     {
       return new HPanel(
         Decor.Subtitle("Обсуждаемое").MarginBottom(10).MarginTop(5),

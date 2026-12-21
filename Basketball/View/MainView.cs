@@ -12,6 +12,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using Shop.Engine;
+using System.Security.Policy;
 
 namespace Basketball
 {
@@ -37,8 +38,8 @@ namespace Basketball
         }
 
         LinkInfo link = null;
-        if (kind == "news" || kind == "user" || (kind == "novosti" && id != null) || 
-          kind == "article" || kind == "topic" || kind == "tags" || kind == "dialog" || kind == "confirmation")
+        if (kind == "news" || kind == "user" || (kind == "novosti" && id != null) || kind == "discussed" ||
+					kind == "article" || kind == "topic" || kind == "tags" || kind == "dialog" || kind == "confirmation")
         {
           link = new LinkInfo("", kind, id);
         }
@@ -233,16 +234,17 @@ namespace Basketball
               new HPanel(
                 ViewRightColumnHlp.GetRightColumnView(state, isForum).InlineBlock().MarginRight(15)
                   .MediaLaptop(new HStyle().Block().MarginRight(0))
-                  .MediaTablet(new HStyle().InlineBlock().MarginRight(15))
-                  .MediaSmartfon(new HStyle().Width("100%").MarginRight(0)),
+									.MediaTablet(kind == "discussed" ? new HStyle().Display("none") : new HStyle().Width("100%"))
+									//.MediaTablet(kind == "discussed" ? new HStyle().Display("none") : new HStyle().InlineBlock().MarginRight(15))
+									.MediaSmartfon(new HStyle().Width("100%").MarginRight(0)),
                 ViewRightColumnHlp.GetReclameColumnView(state).InlineBlock().VAlign(true)
               ).Hide(wideContent).PositionAbsolute().Top(13).Right(15)
                 .MediaTablet(new HStyle().Position("static").MarginTop(15))
             //.MediaSmartfon(new HStyle().Width("100%"))
             ).PositionRelative().Align(true)
             .Padding(15).PaddingRight(485)
-            .WidthLimit("", kind == "" ? "727px" : "892px")
-            .MediaLaptop(new HStyle().PaddingRight(250))
+            .WidthLimit("", (kind == "" || kind == "discussed") ? "727px" : "892px")
+            .MediaLaptop(new HStyle().WidthLimit("", "none").PaddingRight(250))
             .MediaTablet(new HStyle().PaddingRight(15))
             .MediaSmartfon(new HStyle().PaddingLeft(5).PaddingRight(5))
           ).MarginLeft(12).MarginRight(12).PaddingBottom(160).Background(Decor.panelBackground)
@@ -292,10 +294,12 @@ namespace Basketball
           h.LinkCss(UrlHlp.FileUrl("/css/static.css")),
           h.LinkShortcutIcon("/images/favicon.ico"),
           h.Meta("viewport", "width=device-width"),
-          //h.LinkCss("/css/font-awesome.css"),
-          //h.LinkCss("/css/fileuploader.css"),
-          h.LinkScript("/scripts/fileuploader.js"),
-          h.LinkScript("/ckeditor/ckeditor.js?v=4113"),
+					//h.LinkCss("/css/font-awesome.css"),
+					//h.LinkCss("/css/fileuploader.css"),
+					new HElement("script", h.src("/scripts/fileuploader.js"), new HAttribute("async", "")),
+					new HElement("script", h.src("/ckeditor/ckeditor.js?v=4113"), new HAttribute("async", "")),
+					//h.LinkScript("/scripts/fileuploader.js"),
+					//h.LinkScript("/ckeditor/ckeditor.js?v=4113"),
           HtmlHlp.CKEditorUpdateAll(),
           h.Raw(store.SeoWidgets.WidgetsCode),
           HtmlHlp.SchemaOrg(schema),

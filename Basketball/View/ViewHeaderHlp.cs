@@ -40,12 +40,12 @@ namespace Basketball
                 .MediaTablet(new HStyle().InlineBlock())
             )
           ).PositionAbsolute().Top(11).Left(15)
-            .MediaSmartfon(new HStyle().Left(5)),
+            .MediaTablet(new HStyle().Top(7).Left(10)),
           ViewHeaderHlp.GetAuthBlock(httpContext, state, currentUser)
         ).PositionRelative().BoxSizing().Height(55).Align(false)
         .Padding(11, 15).MarginLeft(12).MarginRight(12)
           .Background(Decor.panelBackground)
-          .MediaTablet(new HStyle().MarginLeft(0).MarginRight(0))
+          .MediaTablet(new HStyle().Height(47).PaddingV(7).MarginLeft(0).MarginRight(0))
           .MediaSmartfon(new HStyle().PaddingLeft(5).PaddingRight(5)),
         ViewHeaderHlp.GetMenu(state, currentUser, kind, id, isForum)
       );
@@ -60,7 +60,7 @@ namespace Basketball
         return new HPanel(
 					Decor.Button("Войти").Event("user_login", "", delegate { state.PopupHint = PopupKind.Authentication; }),
           Decor.ButtonGreen("Регистрация").MarginLeft(20).Event("user_register", "", delegate { state.PopupHint = PopupKind.Register; })
-				).PositionRelative().InlineBlock().MarginTop(6);
+				).PositionRelative().InlineBlock().MarginTop(5);
       }
 
       //if (currentUser == null)
@@ -149,7 +149,8 @@ namespace Basketball
           httpContext.Logout();
         }
         )
-      ).InlineBlock().MarginTop(10);
+      ).InlineBlock().MarginTop(10)
+      .MediaTablet(new HStyle().MarginTop(5));
     }
 
     public static IHtmlControl GetMenu(SiteState state, LightObject currentUser, string kind, int? id, bool isForum)
@@ -175,11 +176,17 @@ namespace Basketball
 					section.Get(SectionType.Link);
 
 				items.Add(
-          ViewHeaderHlp.GetMenuItem(state, section, url, isSelected)
+          ViewHeaderHlp.GetMenuItem(state, section.NameInMenu, url, isSelected)
         );
       }
 
-      if (state.EditMode)
+			items.Add(
+				ViewHeaderHlp.GetMenuItem(state, "Обсуждаемое", "/discussed", kind == "discussed")
+					.Display("none").MediaTablet(new HStyle().InlineBlock())
+          .Media(600, new HStyle().PositionAbsolute().Right(2).Bottom(2))
+			 );
+
+			if (state.EditMode)
       {
         items.Add(DecorEdit.AdminGroupPanel(true, main.Id));
       }
@@ -201,46 +208,49 @@ namespace Basketball
 			string buttonName = "searchButton";
 			string contentName = "searchContent";
 
-			return new HPanel(
-				new HTextEdit(editName, new HPlaceholder(new HTone().Color("#ccc")).ToStyles())
-					.BoxSizing().Width(150).Placeholder("Поиск по тегам")
-					.Padding(6).TabIndex(1).Color("#fff").Border("none").Background("none")
-					.CssAttribute("user-select", "none").CssAttribute("outline", "none")
-					.OnKeyDown(string.Format(";; if (e.keyCode == 13) $('.{0}').click();", buttonName)),
-				new HButton(buttonName, " ",
-					std.BeforeAwesome(@"\f002", 0).FontSize(18).Color(Decor.menuColor)
-				).PositionAbsolute().Left(0).Top(5).MarginLeft(12)
-				.Title("Найти тег")
-				.Event("search_tag", contentName,
-					delegate (JsonData json)
-					{
-						string searchQuery = json.GetText(editName);
-						if (searchQuery == null || searchQuery.Length < 1)
-						{
-							state.Operation.Message = "Введите тег";
-							return;
-						}
+      return new HPanel(
+        new HTextEdit(editName, new HPlaceholder(new HTone().Color("#ccc")).ToStyles())
+          .BoxSizing().Width(150).Placeholder("Поиск по тегам")
+          .Padding(6).TabIndex(1).Color("#fff").Border("none").Background("none")
+          .CssAttribute("user-select", "none").CssAttribute("outline", "none")
+          .OnKeyDown(string.Format(";; if (e.keyCode == 13) $('.{0}').click();", buttonName)),
+        new HButton(buttonName, " ",
+          std.BeforeAwesome(@"\f002", 0).FontSize(18).Color(Decor.menuColor)
+        ).PositionAbsolute().Left(0).Top(5).MarginLeft(12)
+        .Title("Найти тег")
+        .Event("search_tag", contentName,
+          delegate (JsonData json)
+          {
+            string searchQuery = json.GetText(editName);
+            if (searchQuery == null || searchQuery.Length < 1)
+            {
+              state.Operation.Message = "Введите тег";
+              return;
+            }
 
-						int[] tagIds = context.Tags.SearchByTags(context.FabricConnection, searchQuery);
-						if (tagIds.Length == 0)
-						{
-							state.Operation.Message = "Ничего не найдено";
-							return;
-						}
+            int[] tagIds = context.Tags.SearchByTags(context.FabricConnection, searchQuery);
+            if (tagIds.Length == 0)
+            {
+              state.Operation.Message = "Ничего не найдено";
+              return;
+            }
 
-						if (tagIds.Length == 1)
-						{
-							state.RedirectUrl = ViewTagHlp.TagUrl(tagIds[0], 0);
-							return;
-						}
+            if (tagIds.Length == 1)
+            {
+              state.RedirectUrl = ViewTagHlp.TagUrl(tagIds[0], 0);
+              return;
+            }
 
-						state.Option.Set(OptionType.SearchQuery, searchQuery);
-						state.Option.Set(OptionType.FoundTagIds, tagIds);
-					}
-				)
-			).InlineBlock().PositionRelative().EditContainer(contentName).FontSize(12)
-				.PaddingLeft(35).PaddingRight(10).MarginLeft(17).MarginBottom(4).MarginTop(3)
-				.Background("rgba(255,255,255,0.2)").Border("1px solid #aaa").BorderRadius(15);
+            state.Option.Set(OptionType.SearchQuery, searchQuery);
+            state.Option.Set(OptionType.FoundTagIds, tagIds);
+          }
+        )
+      ).EditContainer(contentName).InlineBlock().PositionRelative().FontSize(12)
+        .PaddingLeft(35).PaddingRight(10).MarginLeft(17).MarginBottom(4).MarginTop(3)
+        .Background("rgba(255,255,255,0.2)").Border("1px solid #aaa").BorderRadius(15)
+        .Media(720, new HStyle().MarginRight(200))
+        .MediaSmartfon(new HStyle().MarginLeft(10).MarginRight(0))
+        .Media(360, new HStyle().Block().MarginLeft(5).MarginRight(110));
 		}
 
 		static IHtmlControl GetDialogItem(SiteState state, LightObject currentUser, string kind)
@@ -261,10 +271,10 @@ namespace Basketball
       HPanel labelPanel = new HPanel(
         new HLabel("Личные сообщения", after, new HHover().TextDecoration("none"))
           .Padding(7, 17, 8, 17).LineHeight(20).TextDecoration("underline")
-          .Media(600, new HStyle().Display("none")),
+          .MediaTablet(new HStyle().Display("none")),
         new HLabel("", std.BeforeAwesome(@"\f086", 0).FontSize(20).VAlign(-2), after)
           .Padding(7, 17, 8, 17).LineHeight(20)
-          .Display("none").Media(600, new HStyle().InlineBlock())
+          .Display("none").MediaTablet(new HStyle().InlineBlock())
       ).InlineBlock();
 
       if (kind != "dialog")
@@ -279,10 +289,12 @@ namespace Basketball
       ).InlineBlock().PositionAbsolute().Right(2).Top(3);
     }
 
-    public static IHtmlControl GetMenuItem(SiteState state, LightSection section, string url, bool isSelected)
+    public static IHtmlControl GetMenuItem(SiteState state, string nameInMenu, string url, bool isSelected)
     {
-      HLabel label = new HLabel(section.NameInMenu, new HHover().TextDecoration("none"))
-        .Padding(10, 17, 12, 17).TextDecoration("underline");
+      HLabel label = new HLabel(nameInMenu, new HHover().TextDecoration("none"))
+        .Padding(10, 17, 12, 17).TextDecoration("underline")
+        .Media(360, new HStyle().PaddingH(12));
+
       if (!isSelected)
         label.Color(Decor.menuColor);
       else

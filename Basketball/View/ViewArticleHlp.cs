@@ -277,7 +277,7 @@ namespace Basketball
                   editNews.Set(NewsType.OriginName, originName);
                   editNews.Set(NewsType.OriginUrl, originUrl);
 
-                  editNews.Set(ObjectType.ActTill, DateTime.UtcNow);
+                  //editNews.Set(ObjectType.ActTill, DateTime.UtcNow);
 
                   editNews.Box.Update();
 

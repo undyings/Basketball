@@ -16,13 +16,29 @@ namespace Basketball
       );
     }
 
-    public static void SendMessage(BasketballContext context, int senderId, int recipientId, string content)
+    public static void SendMessageWithCheckDublicate(BasketballContext context, int senderId, int recipientId, string content)
     {
       IDataLayer forumConnection = context.ForumConnection;
 
       DateTime createTime = DateTime.UtcNow;
 
-      if (senderId != recipientId)
+      // hack по уму надо lock добавить
+			TableLink messageLink = DialogueHlp.LoadCorrespondenceLink(forumConnection,
+	      string.Format("user_id = @userId and collocutor_id = @collocutorId order by create_time desc limit 1 offset 0"
+	      ),
+	      new DbParameter("userId", senderId), new DbParameter("collocutorId", recipientId)
+      );
+
+      if (messageLink.AllRows.Length > 0)
+      {
+        if (messageLink.AllRows[0].Get(CorrespondenceType.Content) == content)
+        {
+					Logger.AddMessage("Дубликат сообщения в переписке: {0}, {1}, {2}", senderId, recipientId, content);
+					return;
+        }
+      }
+
+			if (senderId != recipientId)
         DialogueHlp.InsertMessage(forumConnection, recipientId, senderId, true, content, createTime);
       DialogueHlp.InsertMessage(forumConnection, senderId, recipientId, false, content, createTime);
 

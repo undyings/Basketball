@@ -166,8 +166,8 @@ namespace Basketball
       {
         messageBlocks.Add(
           new HPanel(
-            new HPanel(prevButton), new HPanel(nextButton)
-          ).MarginTop(5).MarginBottom(5)
+            new HPanel(prevButton), new HPanel(nextButton).PositionAbsolute().Right(0).Top(0)
+          ).PositionRelative().MarginTop(5).MarginBottom(5)
         );
       }
 
@@ -222,7 +222,7 @@ namespace Basketball
               if (StringHlp.IsEmpty(content))
                 return;
 
-              DialogueHlp.SendMessage(context, user.Id, collocutor.Id, content);
+              DialogueHlp.SendMessageWithCheckDublicate(context, user.Id, collocutor.Id, content);
 
               state.BlockHint = "";
 
