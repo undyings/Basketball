@@ -108,12 +108,13 @@ namespace Basketball
               commentConnection, state, currentUser, topic, htmlRepresentByMessageId, comment
             );
 
-            if (bottomMessage == comment)
-              return new HPanel(new HAnchor("bottom"), commentBlock);
+            //if (bottomMessage == comment)
+            //  return new HPanel(new HAnchor("bottom"), commentBlock);
             return commentBlock;
           },
           new HRowStyle().Even(new HTone().Background(Decor.evenBackground))
         ).BorderBottom(Decor.bottomBorder).MarginBottom(10),
+        new HPanel().TagAttribute("id", "bottom"),
         //new HAnchor("bottom"),
         addPanel
       );
@@ -313,7 +314,7 @@ namespace Basketball
           redoBlock
         ).BoxSizing().Width("100%").BorderLeft(Decor.columnBorder).Padding(7, 5, 5, 5)
           .MediaTablet(new HStyle().Block().MarginTop(-19))
-      ).BorderTop("2px solid #fff");
+			).BorderTop("2px solid #fff");
     }
 
     static IHtmlControl GetWhomBlock(SiteState state, UserStorage userStorage, 
